@@ -49,10 +49,10 @@ include __DIR__ . '/includes/header.php';
                     Te acompaño paso a paso en la búsqueda de casas y terrenos en Ticuantepe, Managua y alrededores con trato directo, claridad y respaldo profesional.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="#propiedades" class="btn btn-light btn-lg fw-bold px-4">
+                    <a href="#propiedades" class="btn btn-light btn-lg rounded-pill fw-bold px-4">
                         Explorar catálogo
                     </a>
-                    <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg px-4">
+                    <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg rounded-pill px-4">
                         <i class="bi bi-whatsapp me-2"></i> Asesoría por WhatsApp
                     </a>
                 </div>
@@ -130,23 +130,23 @@ include __DIR__ . '/includes/header.php';
                 <p class="text-muted mb-0">Desliza para ver casas, terrenos y opciones comerciales disponibles.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <form method="GET" action="index.php#propiedades" class="filter-bar d-flex flex-wrap gap-2 shadow-sm">
-                    <select name="tipo" class="form-select form-select-sm w-auto border-0 bg-light">
-                        <option value="">Todos los tipos</option>
-                        <option value="Casa" <?= $tipo === 'Casa' ? 'selected' : '' ?>>Casa</option>
-                        <option value="Terreno" <?= $tipo === 'Terreno' ? 'selected' : '' ?>>Terreno</option>
-                        <option value="Comercial" <?= $tipo === 'Comercial' ? 'selected' : '' ?>>Comercial</option>
-                    </select>
-                    <select name="operacion" class="form-select form-select-sm w-auto border-0 bg-light">
-                        <option value="">Compra / Alquiler</option>
-                        <option value="Venta" <?= $operacion === 'Venta' ? 'selected' : '' ?>>Venta</option>
-                        <option value="Alquiler" <?= $operacion === 'Alquiler' ? 'selected' : '' ?>>Alquiler</option>
-                    </select>
-                    <button type="submit" class="btn btn-brand-primary btn-sm px-3">Filtrar</button>
-                    <?php if ($tipo !== '' || $operacion !== ''): ?>
-                        <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm">Limpiar</a>
-                    <?php endif; ?>
-                </form>
+                <form method="GET" action="index.php#propiedades" class="filter-bar rounded-pill d-flex flex-wrap gap-2 shadow-sm">
+    <select name="tipo" class="form-select form-select-sm w-auto border-0 bg-light rounded-pill ps-3 pe-5">
+        <option value="">Todos los tipos</option>
+        <option value="Casa" <?= $tipo === 'Casa' ? 'selected' : '' ?>>Casa</option>
+        <option value="Terreno" <?= $tipo === 'Terreno' ? 'selected' : '' ?>>Terreno</option>
+        <option value="Comercial" <?= $tipo === 'Comercial' ? 'selected' : '' ?>>Comercial</option>
+    </select>
+    <select name="operacion" class="form-select form-select-sm w-auto border-0 bg-light rounded-pill ps-3 pe-5">
+        <option value="">Compra / Alquiler</option>
+        <option value="Venta" <?= $operacion === 'Venta' ? 'selected' : '' ?>>Venta</option>
+        <option value="Alquiler" <?= $operacion === 'Alquiler' ? 'selected' : '' ?>>Alquiler</option>
+    </select>
+    <button type="submit" class="btn btn-brand-primary btn-sm rounded-pill px-4">Filtrar</button>
+    <?php if ($tipo !== '' || $operacion !== ''): ?>
+        <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Limpiar</a>
+    <?php endif; ?>
+</form>
 
                 <?php if (count($propiedades) > 1): ?>
                     <div class="d-none d-md-flex gap-1 ms-1">
@@ -203,7 +203,7 @@ include __DIR__ . '/includes/header.php';
                                             <span><i class="bi bi-door-open me-1"></i><?= (int)$prop['habitaciones'] ?> hab.</span>
                                         <?php endif; ?>
                                     </div>
-                                    <a href="propiedad.php?slug=<?= urlencode($prop['slug']) ?>" class="btn btn-brand-primary btn-sm w-100">
+                                    <a href="propiedad.php?slug=<?= urlencode($prop['slug']) ?>" class="btn btn-brand-primary btn-sm rounded-pill w-100">
                                         Ver detalles <i class="bi bi-arrow-right ms-1"></i>
                                     </a>
                                 </div>
@@ -389,7 +389,7 @@ include __DIR__ . '/includes/header.php';
                 <p class="mb-0 opacity-75">Conversemos para promocionarla con atención personalizada y conectarla con compradores interesados.</p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg px-4">
+                <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg rounded-pill px-4">
                     <i class="bi bi-whatsapp me-2"></i> Escribir a Martha
                 </a>
             </div>

@@ -27,8 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $moneda = trim($_POST['moneda'] ?? 'US$');
     $area_construccion = trim($_POST['area_construccion'] ?? '') ?: null;
     $area_terreno = trim($_POST['area_terreno'] ?? '') ?: null;
-    $habitaciones = $_POST['habitaciones'] !== '' ? (int)$_POST['habitaciones'] : null;
-    $banos = $_POST['banos'] !== '' ? (int)$_POST['banos'] : null;
+    $habitaciones = ($_POST['habitaciones'] ?? '') !== '' ? (int)$_POST['habitaciones'] : null;
+    $banos = ($_POST['banos'] ?? '') !== '' ? (int)$_POST['banos'] : null;
     $resumen = trim($_POST['resumen'] ?? '') ?: null;
     $descripcion = trim($_POST['descripcion'] ?? '');
     $notas_importantes = trim($_POST['notas_importantes'] ?? '') ?: null;
@@ -152,13 +152,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <form method="POST" action="crear.php" enctype="multipart/form-data">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label small fw-semibold">Título *</label>
-                                <input type="text" name="titulo" class="form-control" placeholder="Ej. Casa en Villa San Jacinto con terreno adicional" required>
+                                <label class="form-label small fw-semibold" for="imagen_principal">Foto de portada (opcional)</label>
+                                <input type="file" name="imagen_principal" id="imagen_principal" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAnalizarIA">
+                                        <i class="bi bi-stars me-1"></i> Autocompletar con IA
+                                    </button>
+                                    <span class="small text-muted" id="estadoIA"></span>
+                                </div>
+                                <div class="form-text">Sube una imagen promocional y pulsa el botón para llenar los datos automáticamente.</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="titulo">Título *</label>
+                                <input type="text" name="titulo" id="titulo" class="form-control" placeholder="Ej. Casa en Villa San Jacinto con terreno adicional" required>
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label small fw-semibold">Tipo de propiedad</label>
-                                <select name="tipo_propiedad" class="form-select">
+                                <label class="form-label small fw-semibold" for="tipo_propiedad">Tipo de propiedad</label>
+                                <select name="tipo_propiedad" id="tipo_propiedad" class="form-select">
                                     <option value="Casa">Casa</option>
                                     <option value="Terreno">Terreno</option>
                                     <option value="Comercial">Comercial</option>
@@ -166,16 +178,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label small fw-semibold">Operación</label>
-                                <select name="operacion" class="form-select">
+                                <label class="form-label small fw-semibold" for="operacion">Operación</label>
+                                <select name="operacion" id="operacion" class="form-select">
                                     <option value="Venta">Venta</option>
                                     <option value="Alquiler">Alquiler</option>
                                 </select>
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label small fw-semibold">Estado</label>
-                                <select name="estado" class="form-select">
+                                <label class="form-label small fw-semibold" for="estado">Estado</label>
+                                <select name="estado" id="estado" class="form-select">
                                     <option value="Disponible">Disponible</option>
                                     <option value="Vendida">Vendida</option>
                                     <option value="Alquilada">Alquilada</option>
@@ -184,67 +196,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Ubicación *</label>
-                                <input type="text" name="ubicacion" class="form-control" placeholder="Ej. Ticuantepe, sobre la pista" required>
+                                <label class="form-label small fw-semibold" for="ubicacion">Ubicación *</label>
+                                <input type="text" name="ubicacion" id="ubicacion" class="form-control" placeholder="Ej. Ticuantepe, sobre la pista" required>
                             </div>
 
                             <div class="col-md-2">
-                                <label class="form-label small fw-semibold">Moneda</label>
-                                <select name="moneda" class="form-select">
+                                <label class="form-label small fw-semibold" for="moneda">Moneda</label>
+                                <select name="moneda" id="moneda" class="form-select">
                                     <option value="US$">US$</option>
                                     <option value="C$">C$</option>
                                 </select>
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label small fw-semibold">Precio *</label>
-                                <input type="number" step="0.01" min="0" name="precio" class="form-control" placeholder="55000" required>
+                                <label class="form-label small fw-semibold" for="precio">Precio *</label>
+                                <input type="number" step="0.01" min="0" name="precio" id="precio" class="form-control" placeholder="55000" required>
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Área construcción</label>
-                                <input type="text" name="area_construccion" class="form-control" placeholder="Ej. 108 m²">
+                                <label class="form-label small fw-semibold" for="area_construccion">Área construcción</label>
+                                <input type="text" name="area_construccion" id="area_construccion" class="form-control" placeholder="Ej. 108 m²">
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Área terreno</label>
-                                <input type="text" name="area_terreno" class="form-control" placeholder="Ej. 150 vrs²">
+                                <label class="form-label small fw-semibold" for="area_terreno">Área terreno</label>
+                                <input type="text" name="area_terreno" id="area_terreno" class="form-control" placeholder="Ej. 150 vrs²">
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Habitaciones</label>
-                                <input type="number" min="0" name="habitaciones" class="form-control" placeholder="Ej. 3">
+                                <label class="form-label small fw-semibold" for="habitaciones">Habitaciones</label>
+                                <input type="number" min="0" name="habitaciones" id="habitaciones" class="form-control" placeholder="Ej. 3">
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Baños</label>
-                                <input type="number" min="0" name="banos" class="form-control" placeholder="Ej. 2">
+                                <label class="form-label small fw-semibold" for="banos">Baños</label>
+                                <input type="number" min="0" name="banos" id="banos" class="form-control" placeholder="Ej. 2">
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label small fw-semibold">Resumen corto</label>
-                                <input type="text" name="resumen" class="form-control" placeholder="Frase breve que se muestra en la tarjeta del catálogo">
+                                <label class="form-label small fw-semibold" for="resumen">Resumen corto</label>
+                                <input type="text" name="resumen" id="resumen" class="form-control" placeholder="Frase breve que se muestra en la tarjeta del catálogo">
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label small fw-semibold">Descripción completa *</label>
-                                <textarea name="descripcion" rows="4" class="form-control" required placeholder="Detalla ambientes, beneficios y características de la propiedad..."></textarea>
+                                <label class="form-label small fw-semibold" for="descripcion">Descripción completa *</label>
+                                <textarea name="descripcion" id="descripcion" rows="4" class="form-control" required placeholder="Detalla ambientes, beneficios y características de la propiedad..."></textarea>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Notas importantes (opcional)</label>
-                                <input type="text" name="notas_importantes" class="form-control" placeholder="Ej. No cuenta con garaje, ubicada sobre andén.">
+                                <label class="form-label small fw-semibold" for="notas_importantes">Notas importantes (opcional)</label>
+                                <input type="text" name="notas_importantes" id="notas_importantes" class="form-control" placeholder="Ej. No cuenta con garaje, ubicada sobre andén.">
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Forma de pago</label>
-                                <input type="text" name="forma_pago" class="form-control" placeholder="Ej. Únicamente fondos propios. Pago de contado.">
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Foto de portada (opcional)</label>
-                                <input type="file" name="imagen_principal" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                                <div class="form-text">Esta será la imagen principal en el catálogo. Luego podrás subir fotos extra.</div>
+                                <label class="form-label small fw-semibold" for="forma_pago">Forma de pago</label>
+                                <input type="text" name="forma_pago" id="forma_pago" class="form-control" placeholder="Ej. Únicamente fondos propios. Pago de contado.">
                             </div>
 
                             <div class="col-12">
@@ -266,5 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </main>
+
+    <script src="../assets/js/admin-ia.js"></script>
 </body>
 </html>

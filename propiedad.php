@@ -178,10 +178,10 @@ include __DIR__ . '/includes/header.php';
                     </div>
 
                     <div class="d-grid gap-2 mb-3">
-                        <a href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg">
+                        <a href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg rounded-pill">
                             <i class="bi bi-whatsapp me-2"></i> Consultar por WhatsApp
                         </a>
-                        <a href="tel:+50589855100" class="btn btn-outline-secondary">
+                        <a href="tel:+50589855100" class="btn btn-outline-secondary rounded-pill">
                             <i class="bi bi-telephone me-2"></i> Llamar: 8985-5100
                         </a>
                     </div>
@@ -198,18 +198,18 @@ include __DIR__ . '/includes/header.php';
                 <div class="bg-white border rounded-4 shadow-sm p-4 mt-4">
                     <h2 class="h6 fw-bold mb-3" style="color: var(--brand-navy);">Compartir esta propiedad</h2>
                     <div class="d-grid gap-2">
-                        <button type="button" id="btnCopiarEnlace" class="btn btn-outline-primary btn-sm">
+                        <button type="button" id="btnCopiarEnlace" class="btn btn-outline-primary btn-sm rounded-pill">
                             <i class="bi bi-link-45deg me-1"></i> Copiar enlace
                         </button>
                         <div class="d-flex gap-2">
                             <a href="https://wa.me/?text=<?= urlencode($prop['titulo'] . ' - ' . $urlActual) ?>"
                                target="_blank" rel="noopener"
-                               class="btn btn-outline-success btn-sm flex-fill">
+                               class="btn btn-outline-success btn-sm rounded-pill flex-fill">
                                 <i class="bi bi-whatsapp me-1"></i> WhatsApp
                             </a>
                             <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode($urlActual) ?>"
                                target="_blank" rel="noopener"
-                               class="btn btn-outline-secondary btn-sm flex-fill">
+                               class="btn btn-outline-secondary btn-sm rounded-pill flex-fill">
                                 <i class="bi bi-facebook me-1"></i> Facebook
                             </a>
                         </div>
@@ -256,7 +256,7 @@ include __DIR__ . '/includes/header.php';
                 <span class="section-eyebrow">Más opciones</span>
                 <h2 class="section-heading h4 mb-0">Otras propiedades disponibles</h2>
             </div>
-            <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm">Ver todas</a>
+            <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Ver todas</a>
         </div>
         <div class="row g-4">
             <?php foreach ($relacionadas as $item): ?>
@@ -278,7 +278,7 @@ include __DIR__ . '/includes/header.php';
                                 <i class="bi bi-geo-alt-fill text-danger me-1"></i>
                                 <?= htmlspecialchars($item['ubicacion']) ?>
                             </p>
-                            <a href="propiedad.php?slug=<?= urlencode($item['slug']) ?>" class="btn btn-brand-primary btn-sm w-100 mt-auto">
+                            <a href="propiedad.php?slug=<?= urlencode($item['slug']) ?>" class="btn btn-brand-primary btn-sm rounded-pill w-100 mt-auto">
                                 Ver detalles
                             </a>
                         </div>
@@ -298,7 +298,7 @@ include __DIR__ . '/includes/header.php';
                 <p class="mb-0 opacity-75">Cuéntame qué necesitas y te asesoro de forma directa para encontrar la propiedad ideal para ti.</p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg px-4">
+                <a href="https://wa.link/gsfjvy" target="_blank" rel="noopener" class="btn btn-brand-whatsapp btn-lg rounded-pill px-4">
                     <i class="bi bi-whatsapp me-2"></i> Escribir a Martha
                 </a>
             </div>
