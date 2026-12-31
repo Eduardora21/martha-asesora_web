@@ -22,6 +22,14 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $propiedades = $stmt->fetchAll();
 
+// Últimas 3 propiedades agregadas (sección separada)
+$recientes = $pdo->query("
+    SELECT * FROM propiedades
+    WHERE estado = 'Disponible'
+    ORDER BY creado_en DESC, id DESC
+    LIMIT 3
+")->fetchAll();
+
 $totalActivas = (int)$pdo->query("SELECT COUNT(*) FROM propiedades WHERE estado = 'Disponible'")->fetchColumn();
 
 $pageTitle = 'Martha Cecilia | Asesora Inmobiliaria en Ticuantepe y Managua';
@@ -112,31 +120,45 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- Sección 1: Carrusel con todas las propiedades -->
 <section id="propiedades" class="band-alt py-5">
     <div class="container">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
             <div>
-                <span class="section-eyebrow">Catálogo actualizado</span>
-                <h2 class="section-heading mb-1">Propiedades disponibles</h2>
-                <p class="text-muted mb-0">Casas y terrenos seleccionados para vivienda o inversión en Nicaragua.</p>
+                <span class="section-eyebrow">Catálogo completo</span>
+                <h2 class="section-heading mb-1">Explora todas las propiedades</h2>
+                <p class="text-muted mb-0">Desliza para ver casas, terrenos y opciones comerciales disponibles.</p>
             </div>
-            <form method="GET" action="index.php#propiedades" class="filter-bar d-flex flex-wrap gap-2 shadow-sm">
-                <select name="tipo" class="form-select form-select-sm w-auto border-0 bg-light">
-                    <option value="">Todos los tipos</option>
-                    <option value="Casa" <?= $tipo === 'Casa' ? 'selected' : '' ?>>Casa</option>
-                    <option value="Terreno" <?= $tipo === 'Terreno' ? 'selected' : '' ?>>Terreno</option>
-                    <option value="Comercial" <?= $tipo === 'Comercial' ? 'selected' : '' ?>>Comercial</option>
-                </select>
-                <select name="operacion" class="form-select form-select-sm w-auto border-0 bg-light">
-                    <option value="">Compra / Alquiler</option>
-                    <option value="Venta" <?= $operacion === 'Venta' ? 'selected' : '' ?>>Venta</option>
-                    <option value="Alquiler" <?= $operacion === 'Alquiler' ? 'selected' : '' ?>>Alquiler</option>
-                </select>
-                <button type="submit" class="btn btn-brand-primary btn-sm px-3">Filtrar</button>
-                <?php if ($tipo !== '' || $operacion !== ''): ?>
-                    <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <form method="GET" action="index.php#propiedades" class="filter-bar d-flex flex-wrap gap-2 shadow-sm">
+                    <select name="tipo" class="form-select form-select-sm w-auto border-0 bg-light">
+                        <option value="">Todos los tipos</option>
+                        <option value="Casa" <?= $tipo === 'Casa' ? 'selected' : '' ?>>Casa</option>
+                        <option value="Terreno" <?= $tipo === 'Terreno' ? 'selected' : '' ?>>Terreno</option>
+                        <option value="Comercial" <?= $tipo === 'Comercial' ? 'selected' : '' ?>>Comercial</option>
+                    </select>
+                    <select name="operacion" class="form-select form-select-sm w-auto border-0 bg-light">
+                        <option value="">Compra / Alquiler</option>
+                        <option value="Venta" <?= $operacion === 'Venta' ? 'selected' : '' ?>>Venta</option>
+                        <option value="Alquiler" <?= $operacion === 'Alquiler' ? 'selected' : '' ?>>Alquiler</option>
+                    </select>
+                    <button type="submit" class="btn btn-brand-primary btn-sm px-3">Filtrar</button>
+                    <?php if ($tipo !== '' || $operacion !== ''): ?>
+                        <a href="index.php#propiedades" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                    <?php endif; ?>
+                </form>
+
+                <?php if (count($propiedades) > 1): ?>
+                    <div class="d-none d-md-flex gap-1 ms-1">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle carousel-nav-btn" id="carouselPrev" aria-label="Anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle carousel-nav-btn" id="carouselNext" aria-label="Siguiente">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
                 <?php endif; ?>
-            </form>
+            </div>
         </div>
 
         <?php if (empty($propiedades)): ?>
@@ -145,9 +167,9 @@ include __DIR__ . '/includes/header.php';
                 <p class="mb-0 text-muted">No se encontraron propiedades con esos filtros.</p>
             </div>
         <?php else: ?>
-            <div class="row g-4">
+            <div class="properties-carousel-track" id="propertiesCarousel">
                 <?php foreach ($propiedades as $prop): ?>
-                    <div class="col-md-6 col-xl-3">
+                    <div class="properties-carousel-item">
                         <article class="card property-card shadow-sm h-100">
                             <div class="property-img-wrap">
                                 <?php if (!empty($prop['imagen_principal']) && file_exists(__DIR__ . '/' . $prop['imagen_principal'])): ?>
@@ -194,6 +216,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- Separador: Especialización y banner -->
 <section id="sobre-mi" class="band-white py-5">
     <div class="container">
         <div class="row align-items-center gy-4">
@@ -233,7 +256,99 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="band-alt py-5">
+<!-- Sección 2: Más recientes (Diseño editorial asimétrico 1 + 2) -->
+<?php if (!empty($recientes)): ?>
+<?php
+    $recientePrincipal = $recientes[0];
+    $recientesSecundarias = array_slice($recientes, 1, 2);
+?>
+<section id="recientes" class="band-alt py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="section-eyebrow">Recién publicadas</span>
+                <h2 class="section-heading mb-0">Propiedades más recientes</h2>
+            </div>
+            <a href="#propiedades" class="text-decoration-none fw-semibold small" style="color: var(--brand-navy);">
+                Ver todo el catálogo <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            <!-- Tarjeta principal grande (izquierda) -->
+            <div class="col-lg-6">
+                <a href="propiedad.php?slug=<?= urlencode($recientePrincipal['slug']) ?>" class="featured-recent-card text-decoration-none d-flex flex-column justify-content-between">
+                    <?php if (!empty($recientePrincipal['imagen_principal']) && file_exists(__DIR__ . '/' . $recientePrincipal['imagen_principal'])): ?>
+                        <img src="<?= htmlspecialchars($recientePrincipal['imagen_principal']) ?>" alt="<?= htmlspecialchars($recientePrincipal['titulo']) ?>" class="featured-recent-bg">
+                    <?php endif; ?>
+                    <div class="featured-recent-overlay"></div>
+
+                    <div class="position-relative d-flex justify-content-between align-items-start gap-2">
+                        <span class="badge rounded-pill bg-dark bg-opacity-75 border border-light border-opacity-25 px-3 py-2">
+                            <?= htmlspecialchars($recientePrincipal['tipo_propiedad']) ?> · <?= htmlspecialchars($recientePrincipal['operacion']) ?>
+                        </span>
+                        <span class="badge rounded-pill bg-success px-3 py-2">Nueva</span>
+                    </div>
+
+                    <div class="position-relative mt-auto pt-5">
+                        <div class="small fw-semibold text-uppercase mb-1" style="color: #86efac; letter-spacing: 0.06em;">
+                            <i class="bi bi-geo-alt-fill me-1"></i><?= htmlspecialchars($recientePrincipal['ubicacion']) ?>
+                        </div>
+                        <h3 class="h3 fw-bold text-white mb-2"><?= htmlspecialchars($recientePrincipal['titulo']) ?></h3>
+                        <div class="fs-4 fw-bold text-white mb-2">
+                            <?= htmlspecialchars($recientePrincipal['moneda']) ?> <?= number_format((float)$recientePrincipal['precio'], 0) ?>
+                        </div>
+                        <?php if (!empty($recientePrincipal['resumen'])): ?>
+                            <p class="small text-white text-opacity-75 mb-3 ps-3 border-start border-2 border-success">
+                                <?= htmlspecialchars($recientePrincipal['resumen']) ?>
+                            </p>
+                        <?php endif; ?>
+                        <span class="fw-semibold small text-white">
+                            Ver propiedad completa <i class="bi bi-arrow-right ms-1"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 2 tarjetas horizontales apiladas (derecha) -->
+            <div class="col-lg-6 d-flex flex-column gap-4">
+                <?php foreach ($recientesSecundarias as $item): ?>
+                    <a href="propiedad.php?slug=<?= urlencode($item['slug']) ?>" class="secondary-recent-card text-decoration-none flex-fill d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3">
+                        <div class="secondary-recent-thumb flex-shrink-0">
+                            <?php if (!empty($item['imagen_principal']) && file_exists(__DIR__ . '/' . $item['imagen_principal'])): ?>
+                                <img src="<?= htmlspecialchars($item['imagen_principal']) ?>" alt="<?= htmlspecialchars($item['titulo']) ?>">
+                            <?php else: ?>
+                                <i class="bi bi-house-door text-primary opacity-50 fs-2"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div class="d-flex flex-column flex-grow-1">
+                            <div class="small fw-semibold mb-1" style="color: var(--brand-green);">
+                                <?= htmlspecialchars($item['tipo_propiedad']) ?> · <span class="text-muted fw-normal"><?= htmlspecialchars($item['operacion']) ?></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-1" style="color: var(--brand-navy);">
+                                <?= htmlspecialchars($item['titulo']) ?>
+                            </h3>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i><?= htmlspecialchars($item['ubicacion']) ?>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-1">
+                                <span class="fw-bold fs-5" style="color: var(--brand-navy);">
+                                    <?= htmlspecialchars($item['moneda']) ?> <?= number_format((float)$item['precio'], 0) ?>
+                                </span>
+                                <span class="small fw-semibold" style="color: var(--brand-blue);">
+                                    Explorar <i class="bi bi-arrow-right ms-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<section class="band-white py-5">
     <div class="container">
         <div class="text-center mb-4">
             <span class="section-eyebrow">Proceso claro</span>

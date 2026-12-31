@@ -4,6 +4,49 @@ require_once __DIR__ . '/auth.php';
 
 verificarSesion();
 
+$mensaje = '';
+$error = '';
+
+// Eliminar propiedad (incluyendo sus fotos del disco)
+if (isset($_GET['eliminar'])) {
+    $eliminarId = (int)$_GET['eliminar'];
+
+    $stmtProp = $pdo->prepare("SELECT id, titulo, imagen_principal FROM propiedades WHERE id = :id LIMIT 1");
+    $stmtProp->execute([':id' => $eliminarId]);
+    $propEliminar = $stmtProp->fetch();
+
+    if ($propEliminar) {
+        // 1. Borrar fotos adicionales de la galería del disco
+        $stmtFotos = $pdo->prepare("SELECT ruta_imagen FROM propiedad_imagenes WHERE propiedad_id = :id");
+        $stmtFotos->execute([':id' => $eliminarId]);
+        $fotosExtra = $stmtFotos->fetchAll(PDO::FETCH_COLUMN);
+
+        foreach ($fotosExtra as $ruta) {
+            $rutaFisica = __DIR__ . '/../' . $ruta;
+            if (!empty($ruta) && file_exists($rutaFisica) && is_file($rutaFisica)) {
+                unlink($rutaFisica);
+            }
+        }
+
+        // 2. Borrar registros de la galería en BD
+        $pdo->prepare("DELETE FROM propiedad_imagenes WHERE propiedad_id = :id")->execute([':id' => $eliminarId]);
+
+        // 3. Borrar foto de portada si fue subida a assets/img/propiedades/
+        if (!empty($propEliminar['imagen_principal']) && str_starts_with($propEliminar['imagen_principal'], 'assets/img/propiedades/')) {
+            $rutaPortada = __DIR__ . '/../' . $propEliminar['imagen_principal'];
+            if (file_exists($rutaPortada) && is_file($rutaPortada)) {
+                unlink($rutaPortada);
+            }
+        }
+
+        // 4. Borrar la propiedad
+        $pdo->prepare("DELETE FROM propiedades WHERE id = :id")->execute([':id' => $eliminarId]);
+        $mensaje = "La propiedad «{$propEliminar['titulo']}» fue eliminada correctamente.";
+    } else {
+        $error = 'La propiedad que intentas eliminar no existe.';
+    }
+}
+
 // Conteo de fotos adicionales por propiedad + datos principales
 $sql = "
     SELECT p.*, COUNT(pi.id) AS total_fotos
@@ -54,6 +97,13 @@ $propiedades = $pdo->query($sql)->fetchAll();
             </a>
         </div>
 
+        <?php if ($mensaje !== ''): ?>
+            <div class="alert alert-success py-2 small"><?= htmlspecialchars($mensaje) ?></div>
+        <?php endif; ?>
+        <?php if ($error !== ''): ?>
+            <div class="alert alert-danger py-2 small"><?= htmlspecialchars($error) ?></div>
+        <?php endif; ?>
+
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -103,11 +153,17 @@ $propiedades = $pdo->query($sql)->fetchAll();
                                     <i class="bi bi-images me-1"></i><?= (int)$prop['total_fotos'] ?> extra
                                 </td>
                                 <td class="text-end text-nowrap">
-                                    <a href="fotos.php?id=<?= (int)$prop['id'] ?>" class="btn btn-outline-primary btn-sm">
+                                    <a href="fotos.php?id=<?= (int)$prop['id'] ?>" class="btn btn-outline-primary btn-sm" title="Gestionar fotos">
                                         <i class="bi bi-images me-1"></i> Fotos
                                     </a>
-                                    <a href="editar.php?id=<?= (int)$prop['id'] ?>" class="btn btn-outline-secondary btn-sm">
+                                    <a href="editar.php?id=<?= (int)$prop['id'] ?>" class="btn btn-outline-secondary btn-sm" title="Editar propiedad">
                                         <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="index.php?eliminar=<?= (int)$prop['id'] ?>"
+                                       class="btn btn-outline-danger btn-sm"
+                                       title="Eliminar propiedad"
+                                       onclick="return confirm('¿Seguro que deseas eliminar «<?= htmlspecialchars(addslashes($prop['titulo'])) ?>» y todas sus fotos?');">
+                                        <i class="bi bi-trash"></i>
                                     </a>
                                 </td>
                             </tr>
